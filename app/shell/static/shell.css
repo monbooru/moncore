@@ -1,0 +1,89 @@
+/* The two layouts the page frame draws: a sidebar column (#main-layout)
+   and the settings column of a page without one (.settings-shell). Each
+   scopes the ids it shares with the other. */
+#main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+:where(#main-layout) > #content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+@media (max-width: 768px) {
+  :where(#main-layout) > #sidebar {
+    display: none;
+    position: fixed;
+    top: var(--topbar-h, 42px);
+    left: 0;
+    bottom: 0;
+    z-index: 200;
+  }
+  :where(#main-layout) > #sidebar.open { display: block; }
+}
+
+@media (min-width: 769px) {
+  #main-layout.sidebar-collapsed #sidebar { display: none; }
+  #sidebar-toggle { display: none; }
+  :where(#main-layout) > #sidebar { border-right: 0; }
+}
+
+#sidebar-toggle { background: none; border: 1px solid transparent; }
+#sidebar-toggle:hover { background: color-mix(in srgb, var(--fg) 19%, transparent); }
+#sidebar-rail {
+  flex: 0 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-right: 1px solid var(--border);
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--fg-dim);
+  font-size: 11px;
+  line-height: 1;
+}
+
+#sidebar-rail::before { content: ""; }
+#main-layout.sidebar-collapsed #sidebar-rail::before { content: ">"; }
+#sidebar-rail:hover { background: var(--border); border-color: var(--border); color: var(--fg); }
+#sidebar-rail:focus-visible { outline: 1px solid var(--link); outline-offset: -1px; }
+@media (max-width: 768px) {
+  #sidebar-rail { display: none; }
+}
+
+.settings-shell { display: flex; align-items: stretch; flex: 1; min-height: 0; }
+
+#content.settings-content { max-width: none; margin: 0; overflow-y: auto; min-height: 0; }
+@media (max-width: 768px) {
+  .settings-shell { flex-direction: column; }
+  :where(.settings-shell) > #sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 0; overflow-y: visible; }
+  :where(.settings-shell) > #sidebar .settings-nav { flex-direction: row; flex-wrap: wrap; padding: 8px; }
+}
+@media (max-width: 600px) {
+  :where(.settings-shell) > #sidebar .settings-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :where(.settings-shell) > #sidebar .settings-nav::-webkit-scrollbar { display: none; }
+  :where(.settings-shell) > #sidebar .settings-nav a { white-space: nowrap; }
+}
+
+.range-row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; }
+.range-row > label { grid-column: 1; font-size: 12px; }
+.range-row > output { grid-column: 2; text-align: right; color: var(--fg-dim); min-width: 3em; }
+.range-slider-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.range-slider-row input[type="range"] { flex: 1; min-width: 0; }
+.range-bound { font-size: 11px; color: var(--fg-dim); min-width: 2em; }
+.range-bound-min { text-align: right; }
+.range-bound-max { text-align: left; }
+.range-row .field-hint { grid-column: 1 / -1; }
+
+.pair-window-toggle { margin-left: auto; }
+@media (max-width: 600px) {
+  .stack-table.auto-paired thead { display: block; }
+  .stack-table.auto-paired thead tr { border: 0; padding: 0; margin: 0 0 4px; }
+  .stack-table.auto-paired thead th { padding: 0; }
+  .stack-table.auto-paired thead th:not(:first-child) { display: none; }
+}

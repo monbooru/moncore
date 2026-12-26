@@ -1,0 +1,70 @@
+{{define "shell/topbar"}}  <div id="topbar">
+    {{if .Sidebar}}<button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
+    {{end}}<a href="/" id="logo"{{with .Frame.LogoChord}} data-chord="{{.}}"{{end}}>
+      <img src="{{.Logo}}" alt="" class="topbar-logo">
+      <span>{{wordmark .AppName}}</span>
+    </a>
+    <nav id="nav">
+      {{template "slot/nav" .}}<a{{with .Frame.SettingsChord}} data-chord="{{.}}"{{end}} href="/settings" class="nav-settings{{if eq .ActiveNav "settings"}} active{{end}}">Settings</a>{{template "slot/nav_notices" .}}
+    </nav>
+    <div id="topbar-right">
+      {{template "slot/topbar_right" .}}
+      {{if .AuthEnabled}}
+        {{template "webui/logout" .CSRFToken}}
+      {{end}}
+    </div>
+  </div>
+  {{template "slot/banners" .}}{{template "webui/page_notice"}}{{template "slot/banners_end" .}}
+{{end}}
+
+{{define "shell/layout_head"}}{{template "shell/doc_head" .}}{{template "shell/topbar" .}}{{if .Sidebar}}  <div id="main-layout"{{if .SidebarCollapsed}} class="sidebar-collapsed"{{end}}>
+    <aside id="sidebar">
+{{end}}{{end}}
+
+{{define "shell/layout_head_bare"}}
+{{template "shell/layout_head" .}}
+<div id="sidebar-inner"></div>
+{{template "shell/layout_mid" .}}
+{{end}}
+
+{{define "shell/layout_mid"}}
+    </aside>
+    <button id="sidebar-rail" type="button" aria-label="Toggle sidebar"></button>
+    <main id="content">
+{{end}}
+
+{{define "shell/version_link"}}{{if .RepoURL}}<a href="{{.RepoURL}}" target="_blank" rel="noopener">{{.Frame.App}}{{if .Build}} ({{.Build}}){{end}}</a>{{else}}{{.Frame.App}}{{if .Build}} ({{.Build}}){{end}}{{end}} {{.Version}}{{end}}
+
+{{define "shell/layout_end"}}
+{{if .Sidebar}}    </main>
+  </div>
+{{end}}{{template "slot/footer_before" .}}  <footer id="footer">
+    <div id="footer-left">{{template "slot/footer_left" .}}</div>
+    <div id="footer-right">{{template "slot/footer_right" .}}{{template "webui/footer_links" .}}
+    </div>
+  </footer>
+  {{template "webui/confirm_dialog"}}
+  <dialog id="shortcuts-help">
+    <h3 class="dlg-title">Keyboard Shortcuts{{template "webui/dialog_x"}}</h3>
+    <div class="shortcuts-help-grid">
+      <section data-surface="anywhere">
+        <h4>Anywhere</h4>
+        <ul>
+          <li><kbd>?</kbd><span>Toggle this overlay</span></li>
+          {{template "slot/keys" .}}<li><kbd>g</kbd><kbd>s</kbd><span>Settings</span></li>{{template "slot/keys_end" .}}
+        </ul>
+      </section>{{template "slot/shortcuts" .}}
+      <section data-surface="settings">
+        <h4>Settings page</h4>
+        <ul>
+          <li><kbd>1-9</kbd><kbd>0</kbd><span>Jump to section</span></li>
+        </ul>
+      </section>{{template "slot/shortcuts_end" .}}
+    </div>
+    <div class="dialog-actions">
+      {{template "slot/shortcuts_actions" .}}<button type="button" onclick="document.getElementById('shortcuts-help').close()">Close</button>
+    </div>
+  </dialog>{{template "slot/body_end" .}}
+</body>
+</html>
+{{end}}

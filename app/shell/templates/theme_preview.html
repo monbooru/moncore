@@ -1,0 +1,20 @@
+{{define "theme_preview"}}<!DOCTYPE html>
+<html lang="en" data-app="{{.App}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Name}}</title>
+  <link rel="stylesheet" href="{{static "/static/shared/base.css"}}">
+  <link rel="stylesheet" href="{{static .Sheet}}">
+  <link rel="stylesheet" href="{{static "/static/shell/preview.css"}}">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body inert>
+<div id="topbar">
+  <a id="logo"><img src="{{.Logo}}" alt="" class="topbar-logo"><span>{{wordmark .App}}</span></a>
+  <nav id="nav">{{template "slot/preview_nav" .}}</nav>
+</div>
+<div class="pv">{{template "slot/preview" .}}
+</div>
+</body>
+</html>{{end}}

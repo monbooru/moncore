@@ -1,0 +1,28 @@
+{{define "shell/head"}}
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{with .ColorScheme}}<meta name="color-scheme" content="{{.}}">{{end}}
+  <title>{{.Title}}</title>
+  {{with .CSRFToken}}<meta name="csrf-token" content="{{.}}">{{end}}
+  {{with .AppFavicon}}<link rel="icon" type="image/png" href="{{.}}">{{end}}
+  <link rel="stylesheet" href="{{static "/static/shared/base.css"}}">
+  <link rel="stylesheet" href="{{static "/static/shell/shell.css"}}">
+  <link rel="stylesheet" href="{{static "/static/main.css"}}">
+  {{if .Theme}}<link rel="stylesheet" href="/theme.css">{{end}}
+{{with .Frame.Manifest}}
+  <link rel="manifest" href="{{.}}">{{end}}
+{{end}}
+
+{{define "shell/doc_head"}}
+<!DOCTYPE html>
+<html lang="en" data-app="{{.Frame.App}}">
+<head>
+{{template "shell/head" .}}
+  <script src="{{static "/static/shared/htmx.min.js"}}" defer></script>
+  <script src="{{static "/static/shared/base.js"}}" defer></script>
+  <script src="{{static "/static/shell/shell.js"}}" defer></script>
+  <script src="{{static "/static/main.js"}}" defer></script>
+</head>
+<body{{template "slot/body" .}}>
+{{end}}

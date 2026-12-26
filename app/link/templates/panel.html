@@ -1,0 +1,53 @@
+{{define "link/panel"}}
+<div id="{{.ID}}" hx-get="{{.Poll}}?paired={{.Paired}}&pair={{.PairKey}}" hx-trigger="every 3s [!confirmOpen()]" hx-swap="outerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}>
+  <div class="settings-sub-head">
+    <h4>Pairing requests</h4>
+    {{if .WindowLeft}}
+    <span class="status-badge status-warn">open</span>
+    <p class="field-hint" data-left="{{.WindowSecs}}">Closes in {{.WindowLeft}}</p>
+    <form class="pair-window-toggle" hx-post="{{.Toggle}}" hx-target="#{{.ID}}" hx-swap="outerHTML">
+      <input type="hidden" name="open" value="0">
+      <button type="submit" class="btn-sm">Close</button>
+    </form>
+    {{else}}
+    <p class="field-hint">{{.Hint}}</p>
+    <form class="pair-window-toggle" hx-post="{{.Toggle}}" hx-target="#{{.ID}}" hx-swap="outerHTML">
+      <input type="hidden" name="open" value="1">
+      <button type="submit" class="btn-sm">Accept pairings for 10 minutes</button>
+    </form>
+    {{end}}
+  </div>
+  {{if .AutoPaired}}
+  <div class="table-scroll">
+  <table class="data-table stack-table auto-paired">
+    <thead><tr><th>Paired automatically</th><th>Source</th><th>When</th><th>Scopes</th><th class="cell-action">Revoke</th></tr></thead>
+    <tbody>
+      {{range .AutoPaired}}
+      <tr>
+        <td class="stack-head"><strong>{{or .Label .App}}</strong>{{if .Version}} <span class="field-hint">{{.Version}}</span>{{end}}</td>
+        <td data-label="Source">{{.Source}}</td>
+        <td data-label="When">{{.At.Format "15:04"}}</td>
+        <td data-label="Scopes">{{range $i, $s := .Scopes}}{{if $i}} {{end}}{{$s}}{{else}}<span class="status-dim">none</span>{{end}}</td>
+        <td class="cell-action">
+          {{with .Revoke}}
+          <form hx-post="{{.URL}}" hx-target="#{{.Target}}" hx-swap="outerHTML"
+                hx-confirm="{{.Confirm}}" data-confirm-ok="{{.OK}}"
+                data-confirm-danger="{{.Danger}}" style="display:inline">
+            <button type="submit" class="btn-sm btn-danger">Revoke</button>
+          </form>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  {{end}}
+  {{if .Requests.Rows}}
+  {{template "link/requests" .Requests}}
+  {{else if not .AutoPaired}}
+  <p class="field-hint">No pending requests.</p>
+  {{end}}
+</div>
+{{with .Notice}}{{template "link/notice" .}}<span id="settings-pair-count" class="nav-count" hx-swap-oob="true">{{with len $.Requests.Rows}} ({{.}}){{end}}</span>{{end}}
+{{end}}

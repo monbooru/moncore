@@ -1,0 +1,8 @@
+{{define "shell/notfound"}}
+{{if .Sidebar}}{{template "shell/layout_head_bare" .}}{{else}}{{template "shell/layout_head" .}}<main id="content">{{end}}
+
+{{with .Frame.NotFound}}{{template "webui/notfound" dict "Mascot" $.Mascot.lost "Hint" .Hint "Back" .Back "Chord" .Chord "ChordFor" .ChordFor}}{{end}}
+
+{{if not .Sidebar}}</main>
+{{end}}{{template "shell/layout_end" .}}
+{{end}}

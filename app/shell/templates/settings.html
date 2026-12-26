@@ -1,0 +1,82 @@
+{{define "shell/settings"}}
+{{template "shell/layout_head" .}}
+{{if .Sidebar}}<div id="sidebar-inner">
+  {{template "shell/settings_nav" .}}
+</div>
+{{template "shell/layout_mid" .}}
+{{else}}<div class="settings-shell">
+  <aside id="sidebar">
+  {{template "shell/settings_nav" .}}
+  </aside>
+  <main id="content" class="settings-content">
+{{end}}<div id="settings-page">
+  <h2>Settings</h2>
+{{template "slot/settings_top" .}}
+  {{if .Settings.DesktopProfile}}
+  {{template "webui/desktop_section" (dict "Folders" .Settings.DesktopFolders "FolderURL" "/internal/open-folder" "Desktop" .Settings.Desktop "StartHint" .Frame.StartHint "Power" .Settings.DesktopPower)}}
+  {{end}}
+{{range .Settings.Sections}}{{render .Template $}}{{end}}
+</div>
+{{if not .Sidebar}}  </main>
+</div>
+{{end}}
+{{if .Settings.DesktopProfile}}
+{{template "webui/dir_picker_dialog"}}
+{{end}}
+
+{{template "shell/layout_end" .}}
+{{end}}
+
+{{define "shell/settings_nav"}}<nav class="settings-nav">
+    {{if .Settings.DesktopProfile}}<a href="#desktop">Desktop</a>{{end}}{{range .Settings.Sections}}
+    <a href="#{{.ID}}">{{.Title}}{{if .CountID}}<span id="{{.CountID}}" class="nav-count">{{with .Count}} ({{.}}){{end}}</span>{{end}}</a>{{end}}
+  </nav>{{end}}
+
+{{define "shell/settings_auth"}}
+  <section id="auth" class="settings-section">
+    {{template "webui/settings_section_header" dict "Title" "Authentication"}}
+    <div class="settings-cols">
+      {{template "webui/auth_password_section" (dict "AuthEnabled" .AuthEnabled "HasPassword" .Settings.HasPassword "Pinned" .Settings.PasswordPinned)}}
+      <div class="settings-sub">
+        <h4>API Tokens</h4>
+        <p class="field-hint">For scripts and apps that talk to {{.Frame.App}}.</p>
+        {{template "webui/auth_tokens" (dict "Tokens" .Settings.Tokens "RevokeNotes" .Settings.RevokeNotes)}}
+        {{if .Settings.TokensInline}}<div id="new-token"></div>
+        {{end}}<form hx-post="/settings/auth/tokens" {{if .Settings.TokensInline}}hx-target="#new-token" hx-swap="beforeend"{{else}}hx-target="#action-flash" hx-swap="innerHTML"{{end}} style="margin-top:8px"
+              hx-on:token-created="this.reset()">
+          <input type="text" name="name" placeholder="token name" maxlength="64" required>
+          <button type="submit">Create token</button>
+        </form>{{if not .Settings.TokensInline}}
+        <div id="new-token"></div>
+        <script>
+        document.body.addEventListener('htmx:load', function(e) {
+          if (e.detail.elt.id !== 'auth-tokens') return;
+          document.querySelectorAll('#new-token [data-token]').forEach(function(shown) {
+            if (!document.getElementById('token-scopes-' + shown.dataset.token)) shown.remove();
+          });
+        });
+        </script>{{end}}
+      </div>
+    </div>{{template "slot/settings_auth" .}}
+  </section>
+{{end}}
+
+{{define "shell/new_token"}}<div hx-swap-oob="beforeend:#new-token"><div data-token="{{.ID}}"><p class="field-hint"><strong>{{.Name}}</strong></p>{{template "webui/token_created" .}}</div></div>{{end}}
+
+{{define "shell/settings_themes"}}
+  <section id="themes" class="settings-section">
+    {{template "webui/settings_section_header" dict "Title" "Themes"}}
+    <div class="settings-sub">
+      {{template "shell/themes_cluster" .}}
+    </div>
+  </section>
+{{end}}
+
+{{define "shell/themes_block"}}
+    <div class="settings-sub" id="themes">
+      <h4>Themes</h4>
+      {{template "shell/themes_cluster" .}}
+    </div>{{end}}
+
+{{define "shell/themes_cluster"}}{{with .Settings}}{{template "theme/cluster" (dict "Names" .Themes.Names "Active" .Themes.Active "PostURL" .ThemeRoute "Removable" .Themes.Removable "RemoveURL" (print .ThemeRoute "/remove") "Preview" "/settings/themes/")}}{{end}}
+      {{template "slot/themes_registry" .}}{{end}}
