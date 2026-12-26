@@ -16,7 +16,7 @@ func TestPollHandsTheTokenToOneClaimAndRetriesAFailedMint(t *testing.T) {
 	if _, f := s.Poll("nope", nil); f == nil || f.Status != http.StatusNotFound || f.Code != monwire.CodeNotFound {
 		t.Fatalf("unknown id = %+v, want 404 %s", f, monwire.CodeNotFound)
 	}
-	id, _ := s.Create(Request{App: "monedit"})
+	id, _ := s.Create(Request{App: "editor"})
 	mints := 0
 	mint := func(Request) (string, error) {
 		mints++
@@ -43,7 +43,7 @@ func TestPollHandsTheTokenToOneClaimAndRetriesAFailedMint(t *testing.T) {
 
 func TestPollLeavesAClaimInFlightTokenless(t *testing.T) {
 	s := NewStore[Request]()
-	id, _ := s.Create(Request{App: "monedit"})
+	id, _ := s.Create(Request{App: "editor"})
 	s.SetState(id, pair.Approved)
 	s.claim(id)
 	if body, f := s.Poll(id, func(Request) (string, error) { return "x", nil }); f != nil || body.Status != pair.Approved || body.Token != "" {
@@ -68,8 +68,8 @@ func TestDecodeOfferFillsAnEmbeddingBody(t *testing.T) {
 		pair.Request
 		Contract int `json:"contract"`
 	}
-	r := httptest.NewRequest("POST", "/", strings.NewReader(`{"app":"monedit","contract":2}`))
-	if f := DecodeOffer(httptest.NewRecorder(), r, &body); f != nil || body.App != "monedit" || body.Contract != 2 {
+	r := httptest.NewRequest("POST", "/", strings.NewReader(`{"app":"editor","contract":2}`))
+	if f := DecodeOffer(httptest.NewRecorder(), r, &body); f != nil || body.App != "editor" || body.Contract != 2 {
 		t.Fatalf("decode = %+v %+v", f, body)
 	}
 	r = httptest.NewRequest("POST", "/", strings.NewReader(`{"app":"monworker","label":"gpu-box"}`))
@@ -88,7 +88,7 @@ func TestDecodeOfferFillsAnEmbeddingBody(t *testing.T) {
 
 func TestValidApp(t *testing.T) {
 	for name, want := range map[string]bool{
-		"monedit": true, "a_b-C9": true, strings.Repeat("a", 32): true,
+		"editor": true, "a_b-C9": true, strings.Repeat("a", 32): true,
 		"": false, strings.Repeat("a", 33): false, "a b": false, "a/b": false, "é": false,
 	} {
 		if got := ValidApp(name); got != want {

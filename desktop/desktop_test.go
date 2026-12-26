@@ -140,7 +140,7 @@ func TestSandboxedReadsTheFlatpakEnvironment(t *testing.T) {
 func TestPicturesDir(t *testing.T) {
 	unixOnly(t)
 	for _, tc := range []struct{ name, userDirs, want string }{
-		{"HonoursUserDirs", "XDG_DESKTOP_DIR=\"$HOME/Bureau\"\nXDG_PICTURES_DIR=\"$HOME/Images\"\n", "Images"},
+		{"HonoursUserDirs", "XDG_DESKTOP_DIR=\"$HOME/Screen\"\nXDG_PICTURES_DIR=\"$HOME/Photos\"\n", "Photos"},
 		{"FallsBackToPictures", "", "Pictures"},
 		{"IgnoresAHomeEntry", "XDG_PICTURES_DIR=\"$HOME/\"\n", "Pictures"},
 	} {

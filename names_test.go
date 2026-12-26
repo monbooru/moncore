@@ -17,7 +17,7 @@ func TestNothingNamesAnApp(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() && p != "." && (d.Name() == "testdata" || strings.HasPrefix(d.Name(), ".") || d.Name() == "project") {
+		if d.IsDir() && p != "." && (d.Name() == "testdata" || strings.HasPrefix(d.Name(), ".")) {
 			return filepath.SkipDir
 		}
 		ext := filepath.Ext(p)

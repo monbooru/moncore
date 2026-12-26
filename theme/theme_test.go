@@ -328,7 +328,7 @@ func TestAThemeFolderHoldsItsSheetItsLicenceAndEveryFace(t *testing.T) {
 	if len(files) != 5+len(faces) {
 		t.Errorf("Files = %v", files)
 	}
-	if !ValidName("old_steam") || !ValidName("a.b") || ValidName(".old-x") || ValidName("Dark") {
+	if !ValidName("my_theme") || !ValidName("a.b") || ValidName(".old-x") || ValidName("Dark") {
 		t.Error("ValidName does not follow the registry's rule")
 	}
 }

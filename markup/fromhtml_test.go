@@ -7,7 +7,7 @@ import (
 )
 
 func TestFromHTML(t *testing.T) {
-	base, err := url.Parse("https://danbooru.example/posts/11856883")
+	base, err := url.Parse("https://danbooru.example/posts/1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -17,17 +17,17 @@ func TestFromHTML(t *testing.T) {
 		want string
 	}{
 		{"character label",
-			"<b><a style=\"color:var(--character-tag-color)\" href=\"/posts?tags=lapis_lazuli_(steven_universe)\">Lapis Lazuli</a></b>\r\n" +
-				"<tn><a href=\"/posts?tags=steven_universe\">Steven Universe</a></tn>",
-			"[b][tag=lapis_lazuli_(steven_universe)]Lapis Lazuli[/tag][/b]\n" +
-				"[tn][tag=steven_universe]Steven Universe[/tag][/tn]"},
+			"<b><a style=\"color:var(--character-tag-color)\" href=\"/posts?tags=red_fox_(some_series)\">Red Fox</a></b>\r\n" +
+				"<tn><a href=\"/posts?tags=some_series\">Some Series</a></tn>",
+			"[b][tag=red_fox_(some_series)]Red Fox[/tag][/b]\n" +
+				"[tn][tag=some_series]Some Series[/tag][/tn]"},
 		{"off-site link beside a tag link",
-			"<b><a href=\"/posts?tags=hulk\">Hulk</a></b>\r\n" +
-				"<tn><a href=\"/posts?tags=the_incredible_hulk_(series)\">The Incredible Hulk</a>\r\n" +
-				"<a href=\"https://www.youtube.com/watch?v=9n9QOKY-0d0\">Shampoo Prank</a></tn>",
-			"[b][tag=hulk]Hulk[/tag][/b]\n" +
-				"[tn][tag=the_incredible_hulk_(series)]The Incredible Hulk[/tag]\n" +
-				"[url=https://www.youtube.com/watch?v=9n9QOKY-0d0]Shampoo Prank[/url][/tn]"},
+			"<b><a href=\"/posts?tags=blue_fox\">Blue Fox</a></b>\r\n" +
+				"<tn><a href=\"/posts?tags=other_series_(show)\">Other Series</a>\r\n" +
+				"<a href=\"https://video.example/watch?v=1\">Episode 1</a></tn>",
+			"[b][tag=blue_fox]Blue Fox[/tag][/b]\n" +
+				"[tn][tag=other_series_(show)]Other Series[/tag]\n" +
+				"[url=https://video.example/watch?v=1]Episode 1[/url][/tn]"},
 
 		{"plain text", "just text", "just text"},
 		{"marks", "<strong>a</strong><em>b</em><del>c</del><ins>d</ins><tt>e</tt>",
@@ -64,7 +64,7 @@ func TestFromHTML(t *testing.T) {
 }
 
 func TestFromHTMLWithoutBase(t *testing.T) {
-	if got := FromHTML(`<a href="/posts?tags=hulk">Hulk</a>`, nil); got != "Hulk" {
+	if got := FromHTML(`<a href="/posts?tags=blue_fox">Blue Fox</a>`, nil); got != "Blue Fox" {
 		t.Fatalf("got %q", got)
 	}
 	if got := FromHTML(`<a href="https://x.example/a">a</a>`, nil); got != "[url=https://x.example/a]a[/url]" {
@@ -74,9 +74,9 @@ func TestFromHTMLWithoutBase(t *testing.T) {
 
 func TestFromHTMLRoundTripStaysInert(t *testing.T) {
 	base, _ := url.Parse("https://danbooru.example/posts/1")
-	src := `<a href="https://x.example/a]injected[/url][b]bold">x</a><b>[tag=hulk]</b>`
+	src := `<a href="https://x.example/a]injected[/url][b]bold">x</a><b>[tag=blue_fox]</b>`
 	got := string(Parse(FromHTML(src, base)).Render(testResolver()))
-	want := "x<strong>[tag=hulk]</strong>"
+	want := "x<strong>[tag=blue_fox]</strong>"
 	if got != want {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}

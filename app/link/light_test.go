@@ -15,8 +15,8 @@ func TestPairNoticeTextNamesOneRequestAndCountsSeveral(t *testing.T) {
 		want  string
 	}{
 		{nil, ""},
-		{[]Item{{App: "monedit", ExpiresAt: exp}}, "monedit wants to pair"},
-		{[]Item{{App: "monedit", Repair: true, ExpiresAt: exp}}, "monedit wants to re-pair"},
+		{[]Item{{App: "editor", ExpiresAt: exp}}, "editor wants to pair"},
+		{[]Item{{App: "editor", Repair: true, ExpiresAt: exp}}, "editor wants to re-pair"},
 		{[]Item{{App: "abcdefghijklmnopqrstuvwxyz", ExpiresAt: exp}}, "abcdefghijklm... wants to pair"},
 		{[]Item{{App: "a", ExpiresAt: exp}, {App: "b", ExpiresAt: exp}, {App: "c", ExpiresAt: exp}}, "3 pairing requests"},
 	} {
@@ -65,8 +65,8 @@ func TestPairNoticeRendersHiddenWithNothingWaiting(t *testing.T) {
 	if !strings.Contains(empty, `hx-swap-oob="true"`) {
 		t.Errorf("an out-of-band notice has no swap marker: %s", empty)
 	}
-	one := render(Notice{Href: "/settings", Items: []Item{{App: "monedit", ExpiresAt: time.Now().Add(time.Minute)}}})
-	for _, want := range []string{`href="/settings"`, `aria-label="monedit wants to pair"`, "[! monedit wants to pair]", "[! pair]", "[!]"} {
+	one := render(Notice{Href: "/settings", Items: []Item{{App: "editor", ExpiresAt: time.Now().Add(time.Minute)}}})
+	for _, want := range []string{`href="/settings"`, `aria-label="editor wants to pair"`, "[! editor wants to pair]", "[! pair]", "[!]"} {
 		if !strings.Contains(one, want) {
 			t.Errorf("notice lacks %q: %s", want, one)
 		}

@@ -45,7 +45,7 @@ func TestImportsFollowTheArrows(t *testing.T) {
 			return err
 		}
 		name := d.Name()
-		if d.IsDir() && p != "." && (name == "testdata" || name == "templates" || name == "static" || name == "project" || strings.HasPrefix(name, ".")) {
+		if d.IsDir() && p != "." && (name == "testdata" || name == "templates" || name == "static" || strings.HasPrefix(name, ".")) {
 			return filepath.SkipDir
 		}
 		if d.IsDir() || !strings.HasSuffix(p, ".go") {

@@ -16,12 +16,12 @@ type offer struct {
 
 func TestAnEmbeddingOfferKeepsItsOwnFields(t *testing.T) {
 	s := NewStore[offer]()
-	id, ok := s.Create(offer{Request: Request{App: "monedit", Scopes: []string{"read"}}, URL: "http://a"})
+	id, ok := s.Create(offer{Request: Request{App: "editor", Scopes: []string{"read"}}, URL: "http://a"})
 	if !ok {
 		t.Fatal("create failed")
 	}
 	got, ok := s.Get(id)
-	if !ok || got.URL != "http://a" || got.App != "monedit" || got.State != pair.Pending || got.ID != id {
+	if !ok || got.URL != "http://a" || got.App != "editor" || got.State != pair.Pending || got.ID != id {
 		t.Errorf("got %+v", got)
 	}
 }
@@ -99,7 +99,7 @@ func TestListApprovedHoldsAnApprovalUntilItsClaim(t *testing.T) {
 	s := NewStore[Request]()
 	approved, _ := s.Create(Request{App: "monloader"})
 	s.Create(Request{App: "monsender"})
-	denied, _ := s.Create(Request{App: "monedit"})
+	denied, _ := s.Create(Request{App: "editor"})
 	s.SetState(approved, pair.Approved)
 	s.SetState(denied, pair.Denied)
 	if got := s.ListApproved(); len(got) != 1 || got[0].ID != approved {

@@ -15,9 +15,9 @@ func TestPeerTeardownErrorNamesThePeer(t *testing.T) {
 	}))
 	defer peer.Close()
 
-	err := NotifyTeardown("simple-edit", peer.URL, "peer-secret")
-	if err == nil || !strings.Contains(err.Error(), "simple-edit") {
-		t.Errorf("teardown error = %v, want it to name simple-edit", err)
+	err := NotifyTeardown("editor", peer.URL, "peer-secret")
+	if err == nil || !strings.Contains(err.Error(), "editor") {
+		t.Errorf("teardown error = %v, want it to name editor", err)
 	}
 	if err != nil && strings.Contains(err.Error(), monwire.AppMonloader) {
 		t.Errorf("teardown error = %v, want no mention of the companion", err)
@@ -27,7 +27,7 @@ func TestPeerTeardownErrorNamesThePeer(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer quiet.Close()
-	if err := NotifyTeardown("simple-edit", quiet.URL, "peer-secret"); err != nil {
+	if err := NotifyTeardown("editor", quiet.URL, "peer-secret"); err != nil {
 		t.Errorf("teardown answered 204 reported %v, want no error", err)
 	}
 }

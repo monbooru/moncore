@@ -9,8 +9,8 @@ import (
 func testResolver() Resolver {
 	return Resolver{
 		Tags: map[string]TagRef{
-			"hulk":  {Href: "/?q=hulk", Color: "var(--cat-00aa00,#00aa00)", Known: true},
-			"ghost": {Href: "/?q=ghost"},
+			"blue_fox": {Href: "/?q=blue_fox", Color: "var(--cat-00aa00,#00aa00)", Known: true},
+			"ghost":    {Href: "/?q=ghost"},
 		},
 		Images:     map[int64]bool{12: true},
 		Links:      map[string]int64{"https://danbooru.example/posts/5": 7},
@@ -28,10 +28,10 @@ func TestRender(t *testing.T) {
 		{"translator note", "[tn]x[/tn]", `<span class="mk-tn">x</span>`},
 		{"newlines survive", "a\nb", "a\nb"},
 
-		{"known tag", "[tag=hulk]Hulk[/tag]",
-			`<a class="mk-tag" href="/?q=hulk" style="color:var(--cat-00aa00,#00aa00)">Hulk</a>`},
-		{"short tag form", "[tag]hulk[/tag]",
-			`<a class="mk-tag" href="/?q=hulk" style="color:var(--cat-00aa00,#00aa00)">hulk</a>`},
+		{"known tag", "[tag=blue_fox]Blue Fox[/tag]",
+			`<a class="mk-tag" href="/?q=blue_fox" style="color:var(--cat-00aa00,#00aa00)">Blue Fox</a>`},
+		{"short tag form", "[tag]blue_fox[/tag]",
+			`<a class="mk-tag" href="/?q=blue_fox" style="color:var(--cat-00aa00,#00aa00)">blue_fox</a>`},
 		{"unknown tag", "[tag=ghost]Ghost[/tag]",
 			`<a class="mk-tag mk-unknown" href="/?q=ghost" title="no such tag here">Ghost</a>`},
 		{"unresolved tag falls back to its label", "[tag=nowhere]Nowhere[/tag]", "Nowhere"},
@@ -94,11 +94,11 @@ func TestText(t *testing.T) {
 	cases := []struct{ src, want string }{
 		{"plain", "plain"},
 		{"[b]bold[/b] rest", "bold rest"},
-		{"[tag=hulk]Hulk[/tag]", "Hulk"},
-		{"[tag]hulk[/tag]", "hulk"},
+		{"[tag=blue_fox]Blue Fox[/tag]", "Blue Fox"},
+		{"[tag]blue_fox[/tag]", "blue_fox"},
 		{"[url=https://x.example/a]link[/url]", "link"},
 		{"[image:12]", "#12"},
-		{"[tn][tag=hulk]Hulk[/tag][/tn]", "Hulk"},
+		{"[tn][tag=blue_fox]Blue Fox[/tag][/tn]", "Blue Fox"},
 	}
 	for _, c := range cases {
 		if got := Parse(c.src).Text(); got != c.want {
@@ -109,10 +109,10 @@ func TestText(t *testing.T) {
 
 func TestCollect(t *testing.T) {
 	refs := NewRefs()
-	Parse("[b][tag=hulk]Hulk[/tag][/b] [image:12] [url=https://x.example/a]a[/url]").Collect(refs)
-	Parse("[tag=hulk]again[/tag] [image:13]").Collect(refs)
+	Parse("[b][tag=blue_fox]Blue Fox[/tag][/b] [image:12] [url=https://x.example/a]a[/url]").Collect(refs)
+	Parse("[tag=blue_fox]again[/tag] [image:13]").Collect(refs)
 
-	if len(refs.Tags) != 1 || !refs.Tags["hulk"] {
+	if len(refs.Tags) != 1 || !refs.Tags["blue_fox"] {
 		t.Fatalf("tags = %v", refs.Tags)
 	}
 	if len(refs.Images) != 2 || !refs.Images[12] || !refs.Images[13] {
