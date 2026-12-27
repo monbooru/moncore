@@ -228,6 +228,17 @@ document.body.addEventListener('action-flash', function(e) {
   stashActionFlash(text, kind);
 });
 
+// An error or a warning that came with content is about the page it was
+// drawn on. With an empty answer it is kept: the page may still reload itself.
+document.body.addEventListener('htmx:afterSwap', function(e) {
+  var xhr = e.detail && e.detail.xhr;
+  if (!xhr || !xhr.responseText.trim()) return;
+  var flash = null;
+  try { flash = JSON.parse(xhr.getResponseHeader('HX-Trigger'))['action-flash']; } catch (err) {}
+  if (!flash || (flash.kind !== 'err' && !/flash-(err|warn)/.test(flash.text))) return;
+  try { sessionStorage.removeItem('action_flash'); } catch (err) {}
+});
+
 var _chordNode = null;
 var _chordLabel = '';
 var _chordTimer = null;
