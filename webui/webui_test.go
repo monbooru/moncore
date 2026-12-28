@@ -106,6 +106,17 @@ func TestTheSharedTemplatesParseWithTheirFuncs(t *testing.T) {
 	}
 }
 
+func TestTheConfirmDialogHidesItsBoxUntilAQuestionOffersIt(t *testing.T) {
+	tmpl := template.Must(template.New("").Funcs(Funcs("")).ParseFS(Templates, "*.html"))
+	var buf strings.Builder
+	if err := tmpl.ExecuteTemplate(&buf, "webui/confirm_dialog", nil); err != nil {
+		t.Fatal(err)
+	}
+	if want := `<label id="confirm-dialog-mute" class="confirm-mute" hidden><input type="checkbox">`; !strings.Contains(buf.String(), want) {
+		t.Errorf("the dialog lacks %s:\n%s", want, buf.String())
+	}
+}
+
 func TestScopeRowsFollowTheFullList(t *testing.T) {
 	got := ScopeRows([]string{"read", "write"}, []string{"write", "gone"}, map[string]string{"read": "r"})
 	want := []ScopeRow{{Name: "read", Desc: "r"}, {Name: "write", Checked: true}}

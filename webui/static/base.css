@@ -492,6 +492,7 @@ a.btn-sm:hover { text-decoration: none; }
 .confirm-dialog-danger { color: var(--error); font-size: 12px; margin-top: 4px; }
 .confirm-dialog-danger.confirm-dialog-note { color: var(--fg-dim); }
 .confirm-dialog-danger:empty { display: none; }
+.confirm-mute:not([hidden]) { display: block; margin-top: 8px; font-size: 12px; }
 .dialog-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
 .dialog-tab {
   background: none;

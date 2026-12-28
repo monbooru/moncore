@@ -473,8 +473,21 @@ function confirmOpen() {
   return !!(dlg && dlg.open);
 }
 
-// alt is an optional {label, run} third choice beside OK and Cancel.
-function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note) {
+// The page's body lists what is not asked before, in the words the questions
+// carry, split by a bar.
+function confirmMuted(what) {
+  return (document.body.dataset.confirmMuted || '').split('|').indexOf(what) !== -1;
+}
+
+document.body.addEventListener('confirm-muted', function(e) {
+  document.body.dataset.confirmMuted = e.detail.value;
+});
+
+// alt is an optional {label, run} third choice beside OK and Cancel; mute
+// says what the question comes before and offers not to ask it again. An app
+// that passes it saves the choice on confirm-mute, then calls detail.run.
+function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note, mute) {
+  if (mute && confirmMuted(mute)) { onOk(); return; }
   var dlg = document.getElementById('confirm-dialog');
   if (!dlg) { if (window.confirm(message)) onOk(); return; }
   document.getElementById('confirm-dialog-msg').textContent = message || '';
@@ -489,9 +502,19 @@ function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note) {
   okBtn.textContent = okLabel || 'OK';
   altBtn.hidden = !alt;
   altBtn.textContent = alt ? alt.label : '';
+  var muteRow = document.getElementById('confirm-dialog-mute');
+  var muteBox = muteRow.querySelector('input');
+  muteRow.hidden = !mute;
+  muteRow.querySelector('span').textContent = "Don't ask again before " + mute;
+  muteBox.checked = false;
   var close = function() { dlg.close(); okBtn.onclick = null; cancelBtn.onclick = null; altBtn.onclick = null; };
-  okBtn.onclick = function() { close(); onOk(); };
-  altBtn.onclick = alt ? function() { close(); alt.run(); } : null;
+  var proceed = function(run) {
+    close();
+    if (mute && muteBox.checked) document.body.dispatchEvent(new CustomEvent('confirm-mute', {detail: {what: mute, run: run}}));
+    else run();
+  };
+  okBtn.onclick = function() { proceed(onOk); };
+  altBtn.onclick = alt ? function() { proceed(alt.run); } : null;
   cancelBtn.onclick = close;
   dlg.showModal();
   if (focusCancel === undefined ? danger : focusCancel) cancelBtn.focus(); else okBtn.focus();
@@ -579,7 +602,7 @@ document.body.addEventListener('htmx:confirm', function(e) {
     }};
   }
   var focusCancel = !!(elt && elt.hasAttribute && elt.hasAttribute('data-confirm-danger'));
-  showConfirm(e.detail.question, function() { e.detail.issueRequest(true); }, [ds.confirmDanger, lost].filter(Boolean).join(' '), ds.confirmOk, alt, focusCancel, ds.confirmNote);
+  showConfirm(e.detail.question, function() { e.detail.issueRequest(true); }, [ds.confirmDanger, lost].filter(Boolean).join(' '), ds.confirmOk, alt, focusCancel, ds.confirmNote, lost ? '' : ds.confirmMute);
 });
 
 // htmx:confirm only fires for htmx requests, so hx-confirm on a plain form is
