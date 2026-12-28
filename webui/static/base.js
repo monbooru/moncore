@@ -481,13 +481,41 @@ function confirmMuted(what) {
 
 document.body.addEventListener('confirm-muted', function(e) {
   document.body.dataset.confirmMuted = e.detail.value;
+  showTabMutes();
 });
+
+function tabMuteKey() {
+  return document.documentElement.dataset.app + '_confirm_muted';
+}
+
+// This tab alone, until an hour passes without the question coming up.
+function mutedInTab(what) {
+  return (readStash(tabMuteKey(), 3600000) || {}).what === what;
+}
+
+function showTabMutes() {
+  document.querySelectorAll('[data-tab-muted]').forEach(function(line) {
+    line.hidden = confirmMuted(line.dataset.tabMuted) || !mutedInTab(line.dataset.tabMuted);
+  });
+}
+showTabMutes();
+
+function askAgainInTab() {
+  try { sessionStorage.removeItem(tabMuteKey()); } catch (e) {}
+  showTabMutes();
+}
 
 // alt is an optional {label, run} third choice beside OK and Cancel; mute
 // says what the question comes before and offers not to ask it again. An app
 // that passes it saves the choice on confirm-mute, then calls detail.run.
-function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note, mute) {
+// With muteTab the choice is this tab's and nothing is sent.
+function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note, mute, muteTab) {
   if (mute && confirmMuted(mute)) { onOk(); return; }
+  if (muteTab && mutedInTab(mute)) {
+    writeStash(tabMuteKey(), {what: mute});
+    onOk();
+    return;
+  }
   var dlg = document.getElementById('confirm-dialog');
   if (!dlg) { if (window.confirm(message)) onOk(); return; }
   document.getElementById('confirm-dialog-msg').textContent = message || '';
@@ -505,13 +533,17 @@ function showConfirm(message, onOk, danger, okLabel, alt, focusCancel, note, mut
   var muteRow = document.getElementById('confirm-dialog-mute');
   var muteBox = muteRow.querySelector('input');
   muteRow.hidden = !mute;
-  muteRow.querySelector('span').textContent = "Don't ask again before " + mute;
+  muteRow.querySelector('span').textContent = "Don't ask again before " + mute + (muteTab ? ' in this tab' : '');
   muteBox.checked = false;
   var close = function() { dlg.close(); okBtn.onclick = null; cancelBtn.onclick = null; altBtn.onclick = null; };
   var proceed = function(run) {
     close();
-    if (mute && muteBox.checked) document.body.dispatchEvent(new CustomEvent('confirm-mute', {detail: {what: mute, run: run}}));
-    else run();
+    if (mute && muteBox.checked && !muteTab) {
+      document.body.dispatchEvent(new CustomEvent('confirm-mute', {detail: {what: mute, run: run}}));
+      return;
+    }
+    if (mute && muteBox.checked) writeStash(tabMuteKey(), {what: mute});
+    run();
   };
   okBtn.onclick = function() { proceed(onOk); };
   altBtn.onclick = alt ? function() { proceed(alt.run); } : null;
@@ -602,7 +634,7 @@ document.body.addEventListener('htmx:confirm', function(e) {
     }};
   }
   var focusCancel = !!(elt && elt.hasAttribute && elt.hasAttribute('data-confirm-danger'));
-  showConfirm(e.detail.question, function() { e.detail.issueRequest(true); }, [ds.confirmDanger, lost].filter(Boolean).join(' '), ds.confirmOk, alt, focusCancel, ds.confirmNote, lost ? '' : ds.confirmMute);
+  showConfirm(e.detail.question, function() { e.detail.issueRequest(true); }, [ds.confirmDanger, lost].filter(Boolean).join(' '), ds.confirmOk, alt, focusCancel, ds.confirmNote, lost ? '' : ds.confirmMute, 'confirmMuteTab' in ds);
 });
 
 // htmx:confirm only fires for htmx requests, so hx-confirm on a plain form is
