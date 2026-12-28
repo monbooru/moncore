@@ -48,6 +48,28 @@ func ForeignHost(r *http.Request, bindAddr, baseURL string) bool {
 	return publicName(r.Host) && r.URL.Path != monwire.PathHealth && !strings.HasPrefix(r.URL.Path, monwire.PathAPI)
 }
 
+// ReachableURL is addr without its last slash, or "" when it names this
+// machine and the request came to another host.
+func ReachableURL(addr string, r *http.Request) string {
+	if originIsLoopback(addr) && !IsLoopbackAddr(r.Host) {
+		return ""
+	}
+	return strings.TrimRight(addr, "/")
+}
+
+// SelfURL is base_url, or the address the request came to while base_url
+// names this machine: that is its default, whatever the port outside.
+func SelfURL(baseURL string, r *http.Request) string {
+	if u, err := url.Parse(baseURL); err == nil && u.Host != "" && !IsLoopbackAddr(u.Host) {
+		return strings.TrimRight(baseURL, "/")
+	}
+	scheme := "http"
+	if strings.HasPrefix(baseURL, "https://") {
+		scheme = "https"
+	}
+	return scheme + "://" + r.Host
+}
+
 var privateSuffixes = []string{
 	".localhost", ".local", ".lan", ".home", ".internal", ".intranet", ".corp", ".home.arpa", ".ts.net",
 }

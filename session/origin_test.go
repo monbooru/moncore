@@ -110,3 +110,25 @@ func TestIsLoopbackAddr(t *testing.T) {
 		}
 	}
 }
+
+func TestAddressesFitTheCaller(t *testing.T) {
+	for _, tc := range []struct{ addr, host, self, reachable string }{
+		{"http://localhost:8455", "192.168.1.5:9000", "http://192.168.1.5:9000", ""},
+		{"http://localhost:8455", "localhost:9000", "http://localhost:9000", "http://localhost:8455"},
+		{"http://127.0.0.1:8455/", "[::1]:8455", "http://[::1]:8455", "http://127.0.0.1:8455"},
+		{"https://booru.example/", "192.168.1.5:8455", "https://booru.example", "https://booru.example"},
+		{"https://booru.example/app/", "localhost:8455", "https://booru.example/app", "https://booru.example/app"},
+		{"https://localhost", "booru.lan", "https://booru.lan", ""},
+		{"", "booru.lan:8455", "http://booru.lan:8455", ""},
+		{"booru.lan:8455", "192.168.1.5:8455", "http://192.168.1.5:8455", "booru.lan:8455"},
+	} {
+		r := httptest.NewRequest("GET", "/", nil)
+		r.Host = tc.host
+		if got := SelfURL(tc.addr, r); got != tc.self {
+			t.Errorf("SelfURL(%q) reached at %s = %q, want %q", tc.addr, tc.host, got, tc.self)
+		}
+		if got := ReachableURL(tc.addr, r); got != tc.reachable {
+			t.Errorf("ReachableURL(%q) reached at %s = %q, want %q", tc.addr, tc.host, got, tc.reachable)
+		}
+	}
+}
