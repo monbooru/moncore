@@ -287,6 +287,7 @@ details summary:hover { color: var(--fg); }
 .settings-cols { display: flex; gap: 24px; flex-wrap: wrap; }
 .settings-cols > .settings-sub,
 .settings-cols > .settings-col { flex: 1 1 240px; min-width: 0; }
+.settings-cols > .settings-sub:has(#auth-tokens) { flex-basis: 380px; }
 .settings-cols > .field { flex: 1 1 220px; min-width: 0; }
 .settings-actions { text-align: right; margin-top: 12px; }
 .field { margin-bottom: 8px; }
@@ -456,6 +457,7 @@ a.btn-sm:hover { text-decoration: none; }
 .stats-table td, .data-table td { padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .data-table .cell-action { width: 1%; white-space: nowrap; text-align: right; }
 .data-table th.cell-action { padding-right: 17px; }
+#auth-tokens td[data-label="Created"] { white-space: nowrap; }
 .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
 .stats-table td:last-child, .stats-table th:last-child { white-space: nowrap; }
 .stats-table td:last-child {
