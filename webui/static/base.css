@@ -294,6 +294,8 @@ details summary:hover { color: var(--fg); }
 .field label { display: block; font-size: 12px; color: var(--fg-dim); margin-bottom: 2px; }
 .field input[type="text"], .field input[type="number"], .field input[type="password"], .field input[type="url"] { width: 100%; max-width: 300px; }
 dialog .field input[type="text"], dialog .field input[type="number"], dialog .field input[type="password"], dialog .field input[type="url"] { max-width: 360px; }
+.password-new { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-items: center; column-gap: 8px; }
+.password-new input { grid-area: 2 / 1 / auto / -1; }
 #settings-page .field { margin-bottom: 16px; }
 #settings-page .field > label { color: var(--fg); }
 #settings-page .field > label.label-off { color: var(--fg-dim); }

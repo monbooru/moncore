@@ -117,6 +117,19 @@ func TestTheConfirmDialogHidesItsBoxUntilAQuestionOffersIt(t *testing.T) {
 	}
 }
 
+func TestTheNewPasswordCanBeShownUnlessItIsPinned(t *testing.T) {
+	tmpl := template.Must(template.New("").Funcs(Funcs("")).ParseFS(Templates, "*.html"))
+	for pinned, want := range map[string]bool{"": true, "APP_AUTH_PASSWORD_HASH": false} {
+		var buf strings.Builder
+		if err := tmpl.ExecuteTemplate(&buf, "webui/auth_password_section", map[string]any{"Pinned": pinned}); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(buf.String(), `aria-label="Show the new password">[show]</button>`); got != want {
+			t.Errorf("pinned %q: show button %v, want %v", pinned, got, want)
+		}
+	}
+}
+
 func TestScopeRowsFollowTheFullList(t *testing.T) {
 	got := ScopeRows([]string{"read", "write"}, []string{"write", "gone"}, map[string]string{"read": "r"})
 	want := []ScopeRow{{Name: "read", Desc: "r"}, {Name: "write", Checked: true}}

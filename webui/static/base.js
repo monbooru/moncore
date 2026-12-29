@@ -718,6 +718,16 @@ document.addEventListener('click', function (e) {
 });
 
 document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-show-password]');
+  if (!btn) return;
+  var input = btn.previousElementSibling;
+  var show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? '[hide]' : '[show]';
+  btn.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' the new password');
+});
+
+document.addEventListener('click', function (e) {
   var btn = e.target.closest('[data-copy], [data-copy-from]');
   if (!btn) return;
   e.preventDefault();
