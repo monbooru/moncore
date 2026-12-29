@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-var appWords = regexp.MustCompile(`(?i)booru|monloader|monworker|galler(y|ies)`)
+var appWords = regexp.MustCompile(`(?i)booru|monloader|monworker|monsender|galler(y|ies)`)
 
 func TestNothingNamesAnApp(t *testing.T) {
 	err := filepath.WalkDir(".", func(p string, d fs.DirEntry, err error) error {
