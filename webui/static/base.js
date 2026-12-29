@@ -228,13 +228,16 @@ document.body.addEventListener('action-flash', function(e) {
   stashActionFlash(text, kind);
 });
 
+function answerFlash(xhr) {
+  try { return JSON.parse(xhr.getResponseHeader('HX-Trigger'))['action-flash']; } catch (e) { return null; }
+}
+
 // An error or a warning that came with content is about the page it was
 // drawn on. With an empty answer it is kept: the page may still reload itself.
 document.body.addEventListener('htmx:afterSwap', function(e) {
   var xhr = e.detail && e.detail.xhr;
   if (!xhr || !xhr.responseText.trim()) return;
-  var flash = null;
-  try { flash = JSON.parse(xhr.getResponseHeader('HX-Trigger'))['action-flash']; } catch (err) {}
+  var flash = answerFlash(xhr);
   if (!flash || (flash.kind !== 'err' && !/flash-(err|warn)/.test(flash.text))) return;
   try { sessionStorage.removeItem('action_flash'); } catch (err) {}
 });
@@ -452,12 +455,27 @@ document.body.addEventListener('htmx:sendError', function(e) {
   showUnansweredNotice();
 });
 
+// On document, after the body's listeners, which may let an error's answer in.
+document.addEventListener('htmx:beforeSwap', function(e) {
+  const d = e.detail;
+  if (!d.xhr) return;
+  const own = d.elt && d.elt.closest && d.elt.closest('[hx-swap]');
+  const style = d.swapOverride || (own && own.getAttribute('hx-swap')) || '';
+  d.xhr.drawn = d.shouldSwap && style.indexOf('none') !== 0 && d.serverResponse.trim() !== '';
+});
+
+function refusalShown(xhr, target) {
+  if (xhr.drawn && (!target.isConnected || target.getClientRects().length)) return true;
+  const flash = answerFlash(xhr);
+  return !!(flash && flash.text && document.querySelector('[data-action-flash]'));
+}
+
 // htmx swaps no error status, so a refused action would say nothing. A
 // handler that shows the refusal itself cancels the event.
 document.body.addEventListener('htmx:responseError', function(e) {
   const xhr = e.detail.xhr;
   const trigger = e.detail.elt && e.detail.elt.getAttribute && e.detail.elt.getAttribute('hx-trigger');
-  if (e.defaultPrevented || !xhr || xhr.status === 401 || xhr.status === 403 || (trigger && trigger.indexOf('every') !== -1)) return;
+  if (e.defaultPrevented || !xhr || xhr.status === 401 || xhr.status === 403 || (trigger && trigger.indexOf('every') !== -1) || refusalShown(xhr, e.detail.target)) return;
   const plain = (xhr.getResponseHeader('Content-Type') || '').indexOf('text/plain') === 0;
   const el = showPageNotice((plain && xhr.responseText.trim()) || 'The server refused that (' + xhr.status + ').');
   if (el) el.dataset.session = '1';
