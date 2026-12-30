@@ -14,7 +14,7 @@
     {{end}}
   </ul>
   {{if not .Entries}}
-  <p class="field-hint">{{if .Sandboxed}}No subfolders here. A sandboxed install only sees what it was granted; use Flatseal to add a disk or a network mount.{{else}}No subfolders here.{{end}}</p>
+  <p class="field-hint">{{if .Sandboxed}}No subfolders here. Give access to more with Flatseal.{{else}}No subfolders here.{{end}}</p>
   {{end}}
   {{if .Truncated}}<p class="field-hint">Only the first {{.Limit}} subfolders are listed; type the path instead.</p>{{end}}
   <div class="dialog-actions">
