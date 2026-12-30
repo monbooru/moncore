@@ -98,6 +98,20 @@ func TestResolveTakesAConfigBesideTheExecutable(t *testing.T) {
 	resolvesPortable(t, beside)
 }
 
+func TestResolveTakesAMarkerBesideTheProgram(t *testing.T) {
+	unixOnly(t)
+	xdgHome(t)
+	t.Setenv("FLATPAK_ID", "")
+
+	appDir := t.TempDir()
+	t.Setenv("APPIMAGE", filepath.Join(appDir, "Monbooru.AppImage"))
+	if err := os.WriteFile(filepath.Join(appDir, "monbooru.portable"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	resolvesPortable(t, filepath.Join(appDir, "monbooru.toml"))
+}
+
 func TestResolveTakesAConfigBesideTheAppImage(t *testing.T) {
 	unixOnly(t)
 	xdgHome(t)

@@ -32,7 +32,10 @@ func Resolve(app, explicitConfig string) (Layout, error) {
 		// folder is not seeded.
 		if !sandboxed() {
 			if dir := installDir(); dir != "" {
-				if p := filepath.Join(dir, app+".toml"); IsFile(p) {
+				// An archive ships the marker and no config, so unpacking a
+				// newer one over an install keeps its settings.
+				p := filepath.Join(dir, app+".toml")
+				if IsFile(p) || IsFile(filepath.Join(dir, app+".portable")) {
 					l.ConfigPath, l.Portable = p, true
 					l.DataDir = filepath.Join(dir, "data")
 				}

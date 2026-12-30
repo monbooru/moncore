@@ -229,8 +229,8 @@ func (l *Loader[C]) Save(c *C, path string) error {
 	})
 }
 
-// An empty file counts only for a portable install, whose archives ship one
-// as their marker; elsewhere it stays an error rather than being overwritten
+// An empty file counts only for a portable install, where it can be the
+// marker; elsewhere it stays an error rather than being overwritten
 // with defaults.
 func absent(path string, portable bool) (bool, error) {
 	b, err := os.ReadFile(path)
