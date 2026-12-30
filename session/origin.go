@@ -17,10 +17,8 @@ func LocalRequest(r *http.Request) bool {
 	if !IsLoopbackAddr(r.Host) {
 		return false
 	}
-	for _, h := range []string{"X-Forwarded-For", "Forwarded", "X-Real-IP", "Via"} {
-		if r.Header.Get(h) != "" {
-			return false
-		}
+	if Proxied(r) {
+		return false
 	}
 	for _, h := range []string{"Origin", "Referer"} {
 		if v := r.Header.Get(h); v != "" && !originIsLoopback(v) {
@@ -28,6 +26,17 @@ func LocalRequest(r *http.Request) bool {
 		}
 	}
 	return IsLoopbackAddr(r.RemoteAddr)
+}
+
+// Proxied is whether a proxy says it passed the request on; one that adds no
+// header cannot be told from a direct caller.
+func Proxied(r *http.Request) bool {
+	for _, h := range []string{"X-Forwarded-For", "Forwarded", "X-Real-IP", "Via"} {
+		if r.Header.Get(h) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func originIsLoopback(raw string) bool {

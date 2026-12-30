@@ -19,7 +19,7 @@ func TestLocalRequest(t *testing.T) {
 	for _, header := range []string{"X-Forwarded-For", "Forwarded", "X-Real-IP", "Via"} {
 		r := local()
 		r.Header.Set(header, "192.168.1.20")
-		if LocalRequest(r) {
+		if !Proxied(r) || LocalRequest(r) {
 			t.Errorf("%s: a proxied request passed as the local machine", header)
 		}
 	}
