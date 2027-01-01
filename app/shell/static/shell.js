@@ -107,13 +107,14 @@ function revealSidebarFor(el) {
 }
 
 // The topbar wraps to several rows at narrow widths, so the drawer's top
-// comes from its measured height.
+// comes from its measured height. Set on the drawer, its one reader: on
+// the root it would restyle the whole page.
 (function () {
-  var root = document.documentElement;
   function sync() {
     var tb = document.getElementById('topbar');
-    if (!tb) return;
-    root.style.setProperty('--topbar-h', Math.round(tb.getBoundingClientRect().height) + 'px');
+    var drawer = document.getElementById('sidebar');
+    if (!tb || !drawer) return;
+    drawer.style.setProperty('--topbar-h', Math.round(tb.getBoundingClientRect().height) + 'px');
   }
   document.addEventListener('DOMContentLoaded', sync);
   window.addEventListener('resize', sync);
