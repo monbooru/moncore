@@ -681,11 +681,13 @@ document.body.addEventListener('token-saved', closeDialogFromSaveEvent);
 
 // The execCommand fallback is for plain-HTTP LAN installs, which have no
 // secure context and so no navigator.clipboard.
-function copyToClipboard(text, flashEl) {
+function copyToClipboard(text, flashEl, then) {
   var done = function () {
-    if (!flashEl) return;
-    flashEl.hidden = false;
-    setTimeout(function () { flashEl.hidden = true; }, 1500);
+    if (flashEl) {
+      flashEl.hidden = false;
+      setTimeout(function () { flashEl.hidden = true; }, 1500);
+    }
+    if (then) then();
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done, function () {
@@ -702,10 +704,13 @@ function copyToClipboardLegacy(text, done) {
   ta.setAttribute('readonly', '');
   ta.style.position = 'fixed';
   ta.style.opacity = '0';
-  document.body.appendChild(ta);
+  var focused = document.activeElement;
+  // An open dialog makes the rest of the page inert, where nothing selects.
+  (Array.from(document.querySelectorAll('dialog[open]')).pop() || document.body).appendChild(ta);
   ta.select();
   try { document.execCommand('copy'); } catch (e) { /* fall through */ }
-  document.body.removeChild(ta);
+  ta.remove();
+  if (focused) focused.focus();
   done();
 }
 
