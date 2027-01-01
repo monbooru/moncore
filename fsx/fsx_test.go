@@ -219,3 +219,21 @@ func TestReplaceDirSucceedsWhenTheOldFolderCannotGo(t *testing.T) {
 		}
 	}
 }
+
+func TestWriteFolderHoldsItsFilesAlone(t *testing.T) {
+	dst := filepath.Join(t.TempDir(), "x")
+	for _, files := range []map[string][]byte{{"a": []byte("1"), "b": nil}, {"a": []byte("2")}} {
+		if err := WriteFolder(dst, files); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"../a", `sub\a`} {
+		if err := WriteFolder(dst, map[string][]byte{name: []byte("3")}); err == nil {
+			t.Errorf("%q was written", name)
+		}
+	}
+	entries, _ := os.ReadDir(dst)
+	if data, _ := os.ReadFile(filepath.Join(dst, "a")); len(entries) != 1 || string(data) != "2" {
+		t.Errorf("the folder holds %v, a = %q", entries, data)
+	}
+}

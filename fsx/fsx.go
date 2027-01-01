@@ -142,3 +142,18 @@ func ReplaceDir(dst string, fill func(dir string) error) error {
 	_ = os.RemoveAll(old)
 	return nil
 }
+
+// WriteFolder puts files in dst, a reader never seeing half of it.
+func WriteFolder(dst string, files map[string][]byte) error {
+	return ReplaceDir(dst, func(tmp string) error {
+		for name, data := range files {
+			if strings.ContainsAny(name, `/\`) {
+				return fmt.Errorf("%q is not a file name", name)
+			}
+			if err := os.WriteFile(filepath.Join(tmp, name), data, 0o644); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
