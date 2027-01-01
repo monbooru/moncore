@@ -68,9 +68,12 @@ type Ask struct {
 	// drops it.
 	Poll, Retry, RetryMax, Renew time.Duration
 
-	mu      sync.Mutex
-	attempt *Attempt
-	done    atomic.Bool
+	// claiming has one poll in flight: the peer gives the token to one alone
+	// and answers the next that it has no request.
+	claiming sync.Mutex
+	mu       sync.Mutex
+	attempt  *Attempt
+	done     atomic.Bool
 }
 
 // Attempt is one offer waiting on the peer, with the token handed to it.
@@ -187,6 +190,11 @@ const notFound pair.State = "not_found"
 // not_found. A poll that fails is Waiting: the peer may be down, or keep the
 // request for the next poll. The error is Keep's, att then left in place.
 func (a *Ask) Claim(ctx context.Context, att *Attempt) (Outcome, error) {
+	a.claiming.Lock()
+	defer a.claiming.Unlock()
+	if a.Current() != att {
+		return Waiting, nil
+	}
 	ctx, cancel := a.call(ctx)
 	defer cancel()
 	st, err := a.client().Status(ctx, att.ID)

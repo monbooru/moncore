@@ -434,3 +434,33 @@ func TestOnlyA200AnswersARequestButAnySuccessARemove(t *testing.T) {
 		t.Errorf("a 201 refused a remove: %v", err)
 	}
 }
+
+func TestAPollThatMeetsAnotherWaitsForItsToken(t *testing.T) {
+	var polls atomic.Int32
+	asked, answer := make(chan struct{}), make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if polls.Add(1) > 1 {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		close(asked)
+		<-answer
+		_, _ = w.Write([]byte(`{"status":"approved","token":"minted"}`))
+	}))
+	defer srv.Close()
+	var kept atomic.Int32
+	a := newAsk(srv.URL, nil, &logLines{})
+	a.Keep = func(Peer) error { kept.Add(1); return nil }
+	att := &Attempt{ID: "1"}
+	a.Set(att)
+	first, second := make(chan Outcome, 1), make(chan Outcome, 1)
+	go func() { o, _ := a.Claim(t.Context(), att); first <- o }()
+	<-asked
+	go func() { o, _ := a.Claim(t.Context(), att); second <- o }()
+
+	time.Sleep(100 * time.Millisecond)
+	close(answer)
+	if a, b := <-first, <-second; a != Committed || b != Waiting || kept.Load() != 1 {
+		t.Errorf("claims = %v, %v, kept %d times", a, b, kept.Load())
+	}
+}
