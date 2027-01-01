@@ -3,6 +3,7 @@ package shell
 import (
 	"encoding/json"
 	"html/template"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -495,5 +496,17 @@ func TestAPasswordTooLongSaysHowLongItMayBe(t *testing.T) {
 	}
 	if serve(h, "POST", "/settings/auth/password", f.anonForm(url.Values{"new_password": {strings.Repeat("a", 72)}}), htmx); !f.authEnabled() {
 		t.Error("72 bytes were refused")
+	}
+}
+
+func TestALineBreakInAPathStaysInItsLogLine(t *testing.T) {
+	var out strings.Builder
+	log.SetOutput(&out)
+	defer log.SetOutput(os.Stderr)
+	h := loggingMiddleware(http.NotFoundHandler(), nil, func(p string) string { return strings.Replace(p, "/k/", "/<key>/", 1) })
+	serve(h, "GET", "/a%0aINFO%20forged", nil, nil)
+	serve(h, "GET", "/k/caf%C3%A9", nil, nil)
+	if got := out.String(); strings.Count(got, "\n") != 2 || !strings.Contains(got, "/a%0AINFO") || !strings.Contains(got, "/<key>/café") {
+		t.Errorf("log = %q", got)
 	}
 }

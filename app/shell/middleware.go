@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/monbooru/moncore/httpx"
 	"github.com/monbooru/moncore/logx"
@@ -159,6 +160,14 @@ func requestStart(ctx context.Context) time.Time {
 	return time.Time{}
 }
 
+// A line break in a path would start a line of the log.
+func oneLine(path string) string {
+	if !strings.ContainsFunc(path, unicode.IsControl) {
+		return path
+	}
+	return (&url.URL{Path: path}).EscapedPath()
+}
+
 func loggingMiddleware(next http.Handler, noisy func(*http.Request) bool, redact func(string) string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r = r.WithContext(context.WithValue(r.Context(), requestStartKey{}, time.Now()))
@@ -166,6 +175,7 @@ func loggingMiddleware(next http.Handler, noisy func(*http.Request) bool, redact
 		if redact != nil {
 			path = redact(path)
 		}
+		path = oneLine(path)
 		if noisy != nil && noisy(r) {
 			logx.Debugf("%s %s", r.Method, path)
 		} else {
