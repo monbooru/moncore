@@ -188,3 +188,34 @@ func TestReplaceDirKeepsTheOldFolderWhenTheFillFails(t *testing.T) {
 		t.Errorf("folder holds %v, want x alone", entries)
 	}
 }
+
+func TestReplaceDirSucceedsWhenTheOldFolderCannotGo(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root removes a read-only folder")
+	}
+	dir := t.TempDir()
+	dst := filepath.Join(dir, "x")
+	t.Cleanup(func() {
+		_ = filepath.WalkDir(dir, func(p string, _ os.DirEntry, _ error) error { _ = os.Chmod(p, 0o755); return nil })
+	})
+	for _, v := range []string{"1", "2", "3"} {
+		if err := ReplaceDir(dst, func(tmp string) error {
+			locked := filepath.Join(tmp, "locked")
+			if err := os.Mkdir(locked, 0o755); err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(locked, "k"), nil, 0o644); err != nil {
+				return err
+			}
+			if err := os.Chmod(locked, 0o500); err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(tmp, "v"), []byte(v), 0o644)
+		}); err != nil {
+			t.Errorf("swap %s: %v", v, err)
+		}
+		if data, _ := os.ReadFile(filepath.Join(dst, "v")); string(data) != v {
+			t.Errorf("after swap %s the folder holds %q", v, data)
+		}
+	}
+}

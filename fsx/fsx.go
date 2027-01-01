@@ -127,7 +127,9 @@ func ReplaceDir(dst string, fill func(dir string) error) error {
 		return err
 	}
 	old := filepath.Join(parent, ".old-"+name)
-	_ = os.RemoveAll(old)
+	if err := os.RemoveAll(old); err != nil {
+		old = tmp + ".old"
+	}
 	if _, err := os.Stat(dst); err == nil {
 		if err := os.Rename(dst, old); err != nil {
 			return err
@@ -137,5 +139,6 @@ func ReplaceDir(dst string, fill func(dir string) error) error {
 		_ = os.Rename(old, dst)
 		return err
 	}
-	return os.RemoveAll(old)
+	_ = os.RemoveAll(old)
+	return nil
 }
