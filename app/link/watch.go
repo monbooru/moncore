@@ -46,6 +46,10 @@ func (w *Watch) Status(ctx context.Context) (conn, version string) {
 
 	key := w.Key()
 	conn, version, mismatch := w.Probe(ctx)
+	// A page left mid-probe says nothing about the peer; a timeout does.
+	if ctx.Err() == context.Canceled {
+		return w.Seed()
+	}
 
 	w.mu.Lock()
 	// A save stores the config before it forgets this answer, so one about

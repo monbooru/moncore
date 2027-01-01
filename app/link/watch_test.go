@@ -43,3 +43,21 @@ func TestAnAnswerAboutAnOldLinkIsProbedAgain(t *testing.T) {
 		t.Errorf("status = %s %s after %d probes; want the new link's", conn, version, probes)
 	}
 }
+
+func TestAPageLeftMidProbeKeepsTheLastAnswer(t *testing.T) {
+	ctx, leave := context.WithCancel(context.Background())
+	w := &Watch{Key: func() string { return "k" }, Probe: func(ctx context.Context) (string, string, string) {
+		if ctx.Err() != nil {
+			return ConnDown, "", ""
+		}
+		return ConnOK, "v1", ""
+	}}
+	w.Status(ctx)
+	leave()
+	if conn, version := w.Status(ctx); conn != ConnOK || version != "v1" {
+		t.Errorf("status = %s %s, want the last answer", conn, version)
+	}
+	if conn, _ := w.Seed(); conn != ConnOK {
+		t.Errorf("the next page starts from %q", conn)
+	}
+}
