@@ -9,3 +9,11 @@ func TestPluralTakesOneOnlyForOne(t *testing.T) {
 		}
 	}
 }
+
+func TestJoinAndReadsAsASentence(t *testing.T) {
+	for want, names := range map[string][]string{"": nil, "a": {"a"}, "a and b": {"a", "b"}, "a, b and c": {"a", "b", "c"}} {
+		if got := JoinAnd(names); got != want {
+			t.Errorf("JoinAnd(%q) = %q, want %q", names, got, want)
+		}
+	}
+}
