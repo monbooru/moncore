@@ -417,6 +417,18 @@ func TestAnAppWithOnlyANameRunsOnMoncore(t *testing.T) {
 	in.stop(t)
 }
 
+func TestACommandIsFoundAfterTheFlags(t *testing.T) {
+	h := newHome(t)
+	for _, args := range [][]string{{"count", "a", "-b"}, {"-version", "count", "a", "-b"}} {
+		if out, code := h.run(t, args...); code != 3 || out != "2\n" {
+			t.Errorf("%q = %d %q", args, code, out)
+		}
+	}
+	if out, code := h.run(t, "-version", "frobnicate"); code != 2 || out != "notes: \"frobnicate\" is not a command\n" {
+		t.Errorf("a stray word = %d %q", code, out)
+	}
+}
+
 func TestTheFirstRunTakesTheSameComputerOnly(t *testing.T) {
 	h := newHome(t)
 	for _, v := range []string{"HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"} {

@@ -123,22 +123,29 @@ const bindWait = 45 * time.Second
 // landed.
 const shutdownDrain = 10 * time.Second
 
+// command runs the subcommand args start with, and returns when they start
+// with none.
+func (a *App[C]) command(args []string) {
+	if len(args) == 0 {
+		return
+	}
+	if args[0] == "healthcheck" {
+		a.healthcheck(args[1:])
+		os.Exit(0)
+	}
+	for _, c := range a.Commands {
+		if args[0] == c.Name {
+			os.Exit(c.Run(args[1:]))
+		}
+	}
+}
+
 // Run is main. It returns once the app stopped, or exits on a failure.
 func Run[C any](a *App[C]) {
 	// Before anything prints: a Windows GUI build starts with no console.
 	desktop.AttachConsole()
 
-	if len(os.Args) >= 2 {
-		if os.Args[1] == "healthcheck" {
-			a.healthcheck(os.Args[2:])
-			return
-		}
-		for _, c := range a.Commands {
-			if os.Args[1] == c.Name {
-				os.Exit(c.Run(os.Args[2:]))
-			}
-		}
-	}
+	a.command(os.Args[1:])
 
 	configPath := flag.String("config", "./"+a.Name+".toml", "path to "+a.Name+".toml config file")
 	hashPassword := flag.String("hash-password", "", "print bcrypt hash of the given password and exit")
@@ -147,6 +154,12 @@ func Run[C any](a *App[C]) {
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	flag.Usage = a.Usage
 	flag.Parse()
+	// The packages and the images put flags of their own before a command.
+	a.command(flag.Args())
+	if flag.NArg() > 0 {
+		fmt.Fprintf(os.Stderr, "%s: %q is not a command\n", a.Name, flag.Arg(0))
+		os.Exit(2)
+	}
 
 	if *showVersion {
 		fmt.Println(a.Build.Line(a.Name))

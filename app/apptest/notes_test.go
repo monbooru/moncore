@@ -1,6 +1,7 @@
 package apptest
 
 import (
+	"fmt"
 	"maps"
 	"net/http"
 	"strings"
@@ -74,6 +75,10 @@ func describe(port string) *app.App[settings] {
 		Build:    app.Build{Version: version},
 		Port:     port,
 		Settings: l,
+		Commands: []app.Command{{Name: "count", Run: func(args []string) int {
+			fmt.Println(len(args))
+			return 3
+		}}},
 		DesktopSeed: func(desktop.Layout) func(*settings) {
 			return func(c *settings) { c.Desktop.Tray = false }
 		},
