@@ -2,6 +2,7 @@ package shell
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"maps"
 	"math"
@@ -133,6 +134,10 @@ func (s *Server[C]) settingsPasswordPost(w http.ResponseWriter, r *http.Request)
 		}
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(newPass), bcrypt.DefaultCost)
+	if errors.Is(err, bcrypt.ErrPasswordTooLong) {
+		WriteInlineFlash(w, "err", "Password too long: 72 characters at most, fewer with accents.")
+		return
+	}
 	if err != nil {
 		WriteInlineFlash(w, "err", "Error hashing password.")
 		return

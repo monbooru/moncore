@@ -485,3 +485,15 @@ func TestAppIsTheOptionsProgramName(t *testing.T) {
 		t.Errorf("App() = %q, AppName() = %q", f.App(), f.AppName())
 	}
 }
+
+func TestAPasswordTooLongSaysHowLongItMayBe(t *testing.T) {
+	f := newFixture(t, nil)
+	h := f.handler()
+	w := serve(h, "POST", "/settings/auth/password", f.anonForm(url.Values{"new_password": {strings.Repeat("a", 73)}}), htmx)
+	if !strings.Contains(w.Body.String(), "72 characters at most") || f.authEnabled() {
+		t.Errorf("73 bytes = %q", w.Body.String())
+	}
+	if serve(h, "POST", "/settings/auth/password", f.anonForm(url.Values{"new_password": {strings.Repeat("a", 72)}}), htmx); !f.authEnabled() {
+		t.Error("72 bytes were refused")
+	}
+}
