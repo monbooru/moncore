@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/monbooru/moncore/session"
 )
 
 const WindowLength = 10 * time.Minute
@@ -126,19 +128,10 @@ func (w *Window) AutoNotice(href, labeledHref string) AutoNotice {
 	return n
 }
 
-func forwardedHop(r *http.Request) bool {
-	for _, h := range []string{"X-Forwarded-For", "Forwarded", "X-Real-IP"} {
-		if r.Header.Get(h) != "" {
-			return true
-		}
-	}
-	return false
-}
-
 // Behind a proxy every source reads as the proxy's, so a forwarded offer
 // waits on a card.
 func privateSource(r *http.Request) bool {
-	if forwardedHop(r) {
+	if session.Proxied(r) {
 		return false
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)

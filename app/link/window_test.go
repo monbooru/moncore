@@ -53,6 +53,7 @@ func TestOpeningTheWindowApprovesWhatAlreadyWaits(t *testing.T) {
 	waiting := map[string]string{
 		"a plugin":           offerFrom(t, a, "127.0.0.1:5000", `{"app":"plugin"}`),
 		"a forwarded worker": offerFrom(t, a, "127.0.0.1:5000", `{"app":"worker","label":"attic"}`, "X-Forwarded-For", "192.168.1.9"),
+		"one a proxy names":  offerFrom(t, a, "127.0.0.1:5000", `{"app":"worker","label":"via"}`, "Via", "1.1 proxy"),
 		"a public worker":    offerFrom(t, a, "203.0.113.5:5000", `{"app":"worker","label":"far"}`),
 		"an unreachable one": offerFrom(t, a, "127.0.0.1:5000", `{"app":"worker","label":"ghost"}`),
 		"a re-pair":          offerFrom(t, a, "127.0.0.1:5000", `{"app":"worker","label":"old"}`),
