@@ -60,6 +60,12 @@
 
 #content.settings-content { max-width: none; margin: 0; overflow-y: auto; min-height: 0; }
 @media (max-width: 768px) {
+  #main-layout:has(> #sidebar .settings-nav) { flex-direction: column; }
+  #main-layout > #sidebar:has(.settings-nav) { display: block; position: static; flex: none; width: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 0; overflow-y: visible; }
+  #main-layout > #sidebar .settings-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 8px; }
+  #main-layout > #sidebar .settings-nav::-webkit-scrollbar { display: none; }
+  #main-layout > #sidebar .settings-nav a { white-space: nowrap; }
+  body:has(#main-layout > #sidebar .settings-nav) #sidebar-toggle { display: none; }
   .settings-shell { flex-direction: column; }
   :where(.settings-shell) > #sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 0; overflow-y: visible; }
   :where(.settings-shell) > #sidebar .settings-nav { flex-direction: row; flex-wrap: wrap; padding: 8px; }
