@@ -84,6 +84,22 @@ func TestTheTokensStoreKeepsAPairingInTheSettings(t *testing.T) {
 	}
 }
 
+func TestEachLabeledPeerHoldsATokenOfItsName(t *testing.T) {
+	store, _, _ := tokensOf(t)
+	for _, label := range []string{"Firefox", "Edge", "Firefox"} {
+		if _, err := store.Mint(Offer{Request: pairing.Request{App: "asker", Label: label}, Labeled: true}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var got []string
+	for _, tok := range store.Conf.Current().Auth.Tokens {
+		got = append(got, tok.Name+" = "+tok.Paired)
+	}
+	if want := []string{"asker Edge (paired) = asker:Edge", "asker Firefox (paired) = asker:Firefox"}; !slices.Equal(got, want) {
+		t.Errorf("tokens = %q, want %q", got, want)
+	}
+}
+
 func TestKeepReplacesTheHandedTokenAndStoresTheIssuedOneTogether(t *testing.T) {
 	store, _, _ := tokensOf(t)
 	keep := store.Keep("peer", func(c *peerSettings, issued string) { c.Issued = issued })

@@ -38,7 +38,11 @@ func (t Tokens[C]) Paired(key string) bool { return t.list().Paired(key) != nil 
 
 // Mint replaces the token the peer held with one of the offer's scopes.
 func (t Tokens[C]) Mint(o Offer) (string, error) {
-	tok, secret := apitoken.New(o.App+" (paired)", o.Scopes)
+	name := o.App
+	if o.Labeled {
+		name += " " + o.Name()
+	}
+	tok, secret := apitoken.New(name+" (paired)", o.Scopes)
 	tok.Paired = o.Paired()
 	if err := t.edit(func(tokens *apitoken.List) { *tokens = append(replacePaired(*tokens, tok.Paired), tok) }); err != nil {
 		return "", err
