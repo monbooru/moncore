@@ -3,6 +3,7 @@ package session
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -75,5 +76,28 @@ func TestGuardChecksOnlyStateChangingPageRequests(t *testing.T) {
 		if w.Code != tc.want {
 			t.Errorf("%s: %d, want %d", name, w.Code, tc.want)
 		}
+	}
+}
+
+func TestGuardRefusesAFormItCannotRead(t *testing.T) {
+	s := New()
+	reached := 0
+	h := s.Guard(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached++ }), nil)
+	post := func(body string) int {
+		r := httptest.NewRequest("POST", "http://app.example/save", strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Sec-Fetch-Site", "same-origin")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	if code := post("row=1"); code != 200 {
+		t.Errorf("a form = %d", code)
+	}
+	if code := post(strings.Repeat("row=1&", 10001)); code != 400 {
+		t.Errorf("a form of too many fields = %d", code)
+	}
+	if code := post("row=%zz"); code != 400 || reached != 1 {
+		t.Errorf("a cut form = %d, %d reached the page", code, reached)
 	}
 }

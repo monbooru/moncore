@@ -72,6 +72,12 @@ func browserSameOrigin(r *http.Request) bool {
 	return sameOrigin.Check(r) == nil
 }
 
+// FormValue drops what ParseForm answers, and the handler's own ParseForm then
+// finds the empty form it left and reports no error.
+func readForm(r *http.Request) bool {
+	return r.Header.Get("X-CSRF-Token") != "" || IsMultipart(r) || r.ParseForm() == nil
+}
+
 // A same-origin request passes too: a page rendered before a restart holds
 // a token that no longer validates, and is no forgery.
 func (s *Store) checkCSRF(r *http.Request, id string) bool {

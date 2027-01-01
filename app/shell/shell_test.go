@@ -403,8 +403,8 @@ func TestFormLimitLeavesTheAPIAlone(t *testing.T) {
 	f.setPassword(t, "secret")
 	h := f.handler()
 	w := serve(h, "POST", "/login", url.Values{"password": {strings.Repeat("a", 64)}}, nil)
-	if w.Code != http.StatusForbidden {
-		t.Errorf("an oversized login = %d, want the CSRF refusal of a body it could not read", w.Code)
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("an oversized login = %d, want the refusal of a body it could not read", w.Code)
 	}
 	if w := serve(h, "GET", "/api/v1/things", nil, nil); w.Code != http.StatusOK {
 		t.Errorf("the API = %d", w.Code)

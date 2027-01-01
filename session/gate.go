@@ -63,13 +63,18 @@ func (s *Store) Gate(next http.Handler, cookie string, loginOn func() bool, open
 	})
 }
 
-// Guard refuses a state-changing request whose CSRF token does not match
-// its session. Safe methods, /api/v1/ and what exempt passes go through.
+// Guard refuses a state-changing request whose form cannot be read or whose
+// CSRF token does not match its session. Safe methods, /api/v1/ and what
+// exempt passes go through.
 func (s *Store) Guard(next http.Handler, exempt func(*http.Request) bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions ||
 			apiPath(r.URL.Path) || (exempt != nil && exempt(r)) {
 			next.ServeHTTP(w, r)
+			return
+		}
+		if !readForm(r) {
+			http.Error(w, "Nothing was saved: this form could not be read.", http.StatusBadRequest)
 			return
 		}
 		if !s.checkCSRF(r, FromContext(r.Context())) {
