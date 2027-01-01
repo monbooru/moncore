@@ -317,3 +317,10 @@ func TestAChangeLeavesTheSnapshotItReplacesAsItWas(t *testing.T) {
 		t.Errorf("the new snapshot holds %v %+v", now.Server.CORSOrigins, now.Auth.Tokens)
 	}
 }
+
+func TestAPastedHashLosesItsSpaces(t *testing.T) {
+	c, err := testLoader().Load(writeFile(t, "[auth]\nenable_password = true\npassword_hash = \" $2a$04$abc\\n\"\n"), "", nil)
+	if err != nil || c.Auth.PasswordHash != "$2a$04$abc" {
+		t.Errorf("hash = %q, %v", c.Auth.PasswordHash, err)
+	}
+}

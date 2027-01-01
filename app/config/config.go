@@ -262,9 +262,10 @@ func (l *Loader[C]) Check(c *C) error {
 	if !strings.Contains(sh.Server.BindAddress, ":") {
 		return fmt.Errorf("server.bind_address %q is not a valid host:port", sh.Server.BindAddress)
 	}
+	sh.Auth.PasswordHash = strings.TrimSpace(sh.Auth.PasswordHash)
 	if sh.Auth.EnablePassword {
 		hint := fmt.Sprintf("run `%s -hash-password 'your-password'` and paste the result into %s.toml", l.App, l.App)
-		h := strings.TrimSpace(sh.Auth.PasswordHash)
+		h := sh.Auth.PasswordHash
 		// An empty hash would let the password-update handler skip its
 		// current-password check.
 		if h == "" {
