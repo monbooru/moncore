@@ -55,3 +55,14 @@ func TestCallsToPeersTakeNoProxyFromTheEnvironment(t *testing.T) {
 		}
 	}
 }
+
+func TestHealthReadsSoMuchOfAnAnswer(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"version":"v1","status":"` + strings.Repeat("x", 1<<20) + `"}`))
+	}))
+	defer srv.Close()
+	h, err := HealthOf(t.Context(), "editor", srv.URL, "")
+	if err != nil || len(h.Status) > 64<<10 {
+		t.Errorf("read %d bytes of status, %v", len(h.Status), err)
+	}
+}

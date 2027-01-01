@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -87,7 +88,7 @@ func HealthOf(ctx context.Context, app, base, token string) (monwire.Health, err
 	if resp.StatusCode != http.StatusOK {
 		return h, StatusError{Peer: app, Status: resp.Status}
 	}
-	_ = json.NewDecoder(resp.Body).Decode(&h)
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 64<<10)).Decode(&h)
 	return h, nil
 }
 
