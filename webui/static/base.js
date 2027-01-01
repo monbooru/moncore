@@ -207,8 +207,12 @@ var stashStalenessMs = 10000;
 document.addEventListener('DOMContentLoaded', function() {
   var footer = document.getElementById('footer');
   if (!footer || !window.ResizeObserver) return;
+  var root = document.documentElement;
+  // A write on the root restyles the whole page, so the sheet's own
+  // value is left alone while it holds.
   new ResizeObserver(function() {
-    document.documentElement.style.setProperty('--footer-h', footer.offsetHeight + 'px');
+    var h = footer.offsetHeight + 'px';
+    if (getComputedStyle(root).getPropertyValue('--footer-h') !== h) root.style.setProperty('--footer-h', h);
   }).observe(footer);
 });
 
